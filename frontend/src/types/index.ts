@@ -13,7 +13,7 @@ export interface StaffUser {
 }
 
 export type AuditAction = 'CREATE' | 'UPDATE' | 'DELETE' | 'FULFILL' | 'CANCEL';
-export type AuditEntityType = 'BLOCK' | 'AGENT' | 'ALLOCATION' | 'REQUEST' | 'USER';
+export type AuditEntityType = 'BLOCK' | 'AGENT' | 'AIRLINE' | 'ALLOCATION' | 'REQUEST' | 'USER';
 
 export interface AuditLog {
   id: string;
@@ -57,6 +57,13 @@ export interface FlightBlock {
   total_seats: number;
   created_date: string;
   status: 'ACTIVE' | 'EXPIRED' | 'CLOSED';
+}
+
+export interface Airline {
+  airline_id: string;
+  airline_name: string;
+  status: 'ACTIVE' | 'INACTIVE';
+  created_date: string;
 }
 
 export interface Agent {
@@ -180,6 +187,9 @@ export const CITIES = [
   'Mashad',
   'Najaf',
   'Baghdad',
+  'Muscat',
+  'Amman',
+  'Kuwait',
 ];
 
 export function parseTimeToMinutes(time?: string | null): number | null {

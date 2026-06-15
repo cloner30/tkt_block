@@ -4,7 +4,14 @@ from typing import Optional
 from pydantic import BaseModel, EmailStr, Field, model_validator
 
 from app.constants import VALID_CITIES
-from app.models.enums import AgentStatus, AllocationStatus, BlockStatus, RequestStatus, RoutingType
+from app.models.enums import (
+    AgentStatus,
+    AirlineStatus,
+    AllocationStatus,
+    BlockStatus,
+    RequestStatus,
+    RoutingType,
+)
 
 
 # Auth
@@ -150,6 +157,23 @@ class BlockResponse(BaseModel):
     total_seats: int
     created_date: datetime
     status: BlockStatus
+
+
+# Airlines
+class AirlineCreate(BaseModel):
+    airline_name: str
+
+
+class AirlineUpdate(BaseModel):
+    airline_name: Optional[str] = None
+    status: Optional[AirlineStatus] = None
+
+
+class AirlineResponse(BaseModel):
+    airline_id: str
+    airline_name: str
+    status: AirlineStatus
+    created_date: datetime
 
 
 # Agents

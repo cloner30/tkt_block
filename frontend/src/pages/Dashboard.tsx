@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { blocksApi, dashboardApi, getErrorMessage, requestsApi } from '../api/client';
+import { blocksApi, dashboardApi, getErrorMessage, requestsApi, airlinesApi } from '../api/client';
 import { useToast } from '../hooks/useToast';
 import type { DashboardBlock, DashboardSummary, RequestSummary } from '../types';
 import { CITIES, formatPrice, formatReturnRouteLine, formatRouteLine, formatTimeRange, routingLabel } from '../types';
@@ -15,21 +15,32 @@ export default function Dashboard() {
   const [blocks, setBlocks] = useState<DashboardBlock[]>([]);
   const [city, setCity] = useState('');
   const [status, setStatus] = useState('ACTIVE');
+  const [airline, setAirline] = useState('');
+  const [airlineOptions, setAirlineOptions] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [closeTarget, setCloseTarget] = useState<string | null>(null);
 
   useEffect(() => {
+    airlinesApi.list().then((res) => {
+      setAirlineOptions(
+        res.data.filter((a) => a.status === 'ACTIVE').map((a) => a.airline_name)
+      );
+    });
+  }, []);
+
+  useEffect(() => {
     loadData();
-  }, [city, status]);
+  }, [city, status, airline]);
 
   const loadData = async () => {
     setLoading(true);
     try {
       const cityParam = city || undefined;
       const statusParam = status || undefined;
+      const airlineParam = airline || undefined;
       const [summaryRes, blocksRes, reqSummaryRes] = await Promise.all([
-        dashboardApi.summary(cityParam, statusParam),
-        dashboardApi.blocks(cityParam, statusParam),
+        dashboardApi.summary(cityParam, statusParam, airlineParam),
+        dashboardApi.blocks(cityParam, statusParam, airlineParam),
         requestsApi.summary(cityParam),
       ]);
       setSummary(summaryRes.data);
@@ -78,6 +89,18 @@ export default function Dashboard() {
             <option value="EXPIRED">Expired Blocks</option>
             <option value="CLOSED">Closed Blocks</option>
             <option value="ALL">All Blocks</option>
+          </select>
+          <select
+            value={airline}
+            onChange={(e) => setAirline(e.target.value)}
+            className="w-full sm:w-auto px-3 py-2.5 bg-input border border-gray-300 rounded-lg text-sm"
+          >
+            <option value="">All Airlines</option>
+            {airlineOptions.map((a) => (
+              <option key={a} value={a}>
+                {a}
+              </option>
+            ))}
           </select>
           <select
             value={city}

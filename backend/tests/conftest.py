@@ -58,7 +58,15 @@ async def admin_headers(client: AsyncClient):
 
 
 @pytest.fixture
-async def sample_block(client: AsyncClient, admin_headers: dict):
+async def sample_airline(client: AsyncClient, admin_headers: dict):
+    payload = {"airline_name": "Test Air"}
+    response = await client.post("/api/airlines/add", json=payload, headers=admin_headers)
+    assert response.status_code == 201
+    return response.json()
+
+
+@pytest.fixture
+async def sample_block(client: AsyncClient, admin_headers: dict, sample_airline: dict):
     payload = {
         "airline": "Test Air",
         "route": "Mumbai-Delhi",

@@ -52,6 +52,7 @@ App available at http://localhost:5173
 - **Dashboard** — Overview of blocks, seats allocated/available, city and status filters
 - **Flight Blocks** — Create, edit, close, and manage flight seat blocks
 - **Agent Master** — CRUD for travel agents with soft delete
+- **Airline Master** — CRUD for airlines with soft delete
 - **Allocations** — Assign block seats to agents with validation
 - **Block Details** — Deep dive into a single block's allocations
 - **User Management** (Admin only) — Create and manage staff login accounts
@@ -77,6 +78,7 @@ Admins create staff accounts from the **Users** page. Staff log in with their ow
 | Audit | `/api/audit` | Admin only |
 | Blocks | `/api/blocks` | Admin + Staff |
 | Agents | `/api/agents` | Admin + Staff |
+| Airlines | `/api/airlines` | Admin + Staff |
 | Allocations | `/api/allocations` | Admin + Staff |
 | Requests | `/api/requests` | Admin + Staff |
 | Dashboard | `/api/dashboard` | Admin + Staff |
@@ -89,6 +91,7 @@ Business actions are automatically logged:
 
 - **Blocks** — create, update, close
 - **Agents** — create, update, deactivate
+- **Airlines** — create, update, deactivate
 - **Allocations** — create, update, delete
 - **Requests** — create, update, fulfill, cancel
 - **Users** — create, update, deactivate

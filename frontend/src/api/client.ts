@@ -2,6 +2,7 @@ import axios from 'axios';
 import type {
   Agent,
   AgentRequest,
+  Airline,
   Allocation,
   AuditLog,
   DashboardBlock,
@@ -47,7 +48,8 @@ export const authApi = {
 };
 
 export const blocksApi = {
-  list: () => api.get<FlightBlock[]>('/blocks/list'),
+  list: (params?: { airline?: string }) =>
+    api.get<FlightBlock[]>('/blocks/list', { params }),
   get: (id: string) => api.get<FlightBlock>(`/blocks/${id}`),
   byCity: (city: string) => api.get<FlightBlock[]>(`/blocks/city/${city}`),
   add: (data: Partial<FlightBlock>) => api.post<FlightBlock>('/blocks/add', data),
@@ -66,6 +68,15 @@ export const agentsApi = {
   delete: (id: string) => api.delete(`/agents/${id}`),
 };
 
+export const airlinesApi = {
+  list: () => api.get<Airline[]>('/airlines/list'),
+  get: (id: string) => api.get<Airline>(`/airlines/${id}`),
+  add: (data: Partial<Airline>) => api.post<Airline>('/airlines/add', data),
+  update: (id: string, data: Partial<Airline>) =>
+    api.put<Airline>(`/airlines/${id}/update`, data),
+  delete: (id: string) => api.delete(`/airlines/${id}`),
+};
+
 export const allocationsApi = {
   list: () => api.get<Allocation[]>('/allocations/list'),
   byBlock: (blockId: string) =>
@@ -80,15 +91,19 @@ export const allocationsApi = {
 };
 
 export const dashboardApi = {
-  summary: (city?: string, status?: string) =>
-    api.get<DashboardSummary>('/dashboard/summary', { params: { city, status } }),
-  blocks: (city?: string, status?: string) =>
-    api.get<DashboardBlock[]>('/dashboard/blocks', { params: { city, status } }),
+  summary: (city?: string, status?: string, airline?: string) =>
+    api.get<DashboardSummary>('/dashboard/summary', { params: { city, status, airline } }),
+  blocks: (city?: string, status?: string, airline?: string) =>
+    api.get<DashboardBlock[]>('/dashboard/blocks', { params: { city, status, airline } }),
 };
 
 export const requestsApi = {
-  list: (params?: { status?: string; agent_city?: string; departure_city?: string }) =>
-    api.get<AgentRequest[]>('/requests/list', { params }),
+  list: (params?: {
+    status?: string;
+    agent_city?: string;
+    departure_city?: string;
+    airline?: string;
+  }) => api.get<AgentRequest[]>('/requests/list', { params }),
   summary: (city?: string) =>
     api.get<RequestSummary>('/requests/summary', { params: { city } }),
   get: (id: string) => api.get<AgentRequest>(`/requests/${id}`),

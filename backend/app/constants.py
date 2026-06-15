@@ -9,4 +9,7 @@ VALID_CITIES = [
     "Mashad",
     "Najaf",
     "Baghdad",
+    "Muscat",
+    "Amman",
+    "Kuwait",
 ]

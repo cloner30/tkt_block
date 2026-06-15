@@ -4,7 +4,7 @@ import StatusBadge from '../components/StatusBadge';
 import type { AuditAction, AuditEntityType, AuditLog } from '../types';
 
 const ACTION_OPTIONS: AuditAction[] = ['CREATE', 'UPDATE', 'DELETE', 'FULFILL', 'CANCEL'];
-const ENTITY_OPTIONS: AuditEntityType[] = ['BLOCK', 'AGENT', 'ALLOCATION', 'REQUEST', 'USER'];
+const ENTITY_OPTIONS: AuditEntityType[] = ['BLOCK', 'AGENT', 'AIRLINE', 'ALLOCATION', 'REQUEST', 'USER'];
 
 export default function AuditTrail() {
   const [logs, setLogs] = useState<AuditLog[]>([]);

@@ -21,24 +21,27 @@ def _parse_status(status: Optional[str]) -> Optional[BlockStatus]:
 async def dashboard_summary(
     city: str | None = None,
     status: Optional[str] = Query("ACTIVE"),
+    airline: str | None = None,
     _: User = Depends(get_current_active_user),
 ):
-    return await get_dashboard_summary(city, _parse_status(status))
+    return await get_dashboard_summary(city, _parse_status(status), airline)
 
 
 @router.get("/blocks", response_model=list[DashboardBlockResponse])
 async def dashboard_blocks(
     city: str | None = None,
     status: Optional[str] = Query("ACTIVE"),
+    airline: str | None = None,
     _: User = Depends(get_current_active_user),
 ):
-    return await get_dashboard_blocks(city, _parse_status(status))
+    return await get_dashboard_blocks(city, _parse_status(status), airline)
 
 
 @router.get("/blocks/city/{city}", response_model=list[DashboardBlockResponse])
 async def dashboard_blocks_by_city(
     city: str,
     status: Optional[str] = Query("ACTIVE"),
+    airline: str | None = None,
     _: User = Depends(get_current_active_user),
 ):
-    return await get_dashboard_blocks(city, _parse_status(status))
+    return await get_dashboard_blocks(city, _parse_status(status), airline)

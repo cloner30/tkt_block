@@ -12,6 +12,11 @@ class AgentStatus(str, Enum):
     INACTIVE = "INACTIVE"
 
 
+class AirlineStatus(str, Enum):
+    ACTIVE = "ACTIVE"
+    INACTIVE = "INACTIVE"
+
+
 class AllocationStatus(str, Enum):
     ACTIVE = "ACTIVE"
     EXPIRED = "EXPIRED"
@@ -44,6 +49,7 @@ class AuditAction(str, Enum):
 class AuditEntityType(str, Enum):
     BLOCK = "BLOCK"
     AGENT = "AGENT"
+    AIRLINE = "AIRLINE"
     ALLOCATION = "ALLOCATION"
     REQUEST = "REQUEST"
     USER = "USER"

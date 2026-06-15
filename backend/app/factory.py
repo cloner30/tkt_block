@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.database import init_db
 from app.models import User
-from app.routers import agent_requests, agents, allocations, audit, auth, blocks, dashboard, users
+from app.routers import agent_requests, agents, airlines, allocations, audit, auth, blocks, dashboard, users
 from app.services.expiry_service import run_expiry_sweep
 
 EXPIRY_INTERVAL_SECONDS = 3600
@@ -58,6 +58,7 @@ def create_app(*, enable_expiry_loop: bool = True) -> FastAPI:
     app.include_router(audit.router)
     app.include_router(blocks.router)
     app.include_router(agents.router)
+    app.include_router(airlines.router)
     app.include_router(allocations.router)
     app.include_router(agent_requests.router)
     app.include_router(dashboard.router)

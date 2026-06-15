@@ -9,6 +9,7 @@ import Dashboard from './pages/Dashboard';
 import AddBlock from './pages/AddBlock';
 import EditBlock from './pages/EditBlock';
 import AgentMaster from './pages/AgentMaster';
+import AirlineMaster from './pages/AirlineMaster';
 import AllocateSeats from './pages/AllocateSeats';
 import BlockDetail from './pages/BlockDetail';
 import UserManagement from './pages/UserManagement';
@@ -29,6 +30,7 @@ export default function App() {
                 <Route path="/blocks/:id/edit" element={<EditBlock />} />
                 <Route path="/blocks/:id" element={<BlockDetail />} />
                 <Route path="/agents" element={<AgentMaster />} />
+                <Route path="/airlines" element={<AirlineMaster />} />
                 <Route path="/allocations" element={<AllocateSeats />} />
                 <Route path="/change-password" element={<ChangePassword />} />
                 <Route

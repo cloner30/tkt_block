@@ -6,6 +6,7 @@ from pydantic import Field, field_validator
 
 from app.models.enums import (
     AgentStatus,
+    AirlineStatus,
     AllocationStatus,
     AuditAction,
     AuditEntityType,
@@ -98,6 +99,16 @@ class FlightBlock(Document):
 
     class Settings:
         name = "flight_blocks"
+
+
+class Airline(Document):
+    airline_id: Indexed(str, unique=True)
+    airline_name: str
+    status: AirlineStatus = AirlineStatus.ACTIVE
+    created_date: datetime = Field(default_factory=datetime.utcnow)
+
+    class Settings:
+        name = "airlines"
 
 
 class Agent(Document):

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import {
   allocationsApi,
   agentsApi,
+  airlinesApi,
   blocksApi,
   getErrorMessage,
   requestsApi,
@@ -79,6 +80,8 @@ function DirectAllocationTab() {
   const { showToast } = useToast();
   const [blocks, setBlocks] = useState<FlightBlock[]>([]);
   const [agents, setAgents] = useState<Agent[]>([]);
+  const [airlineFilter, setAirlineFilter] = useState('');
+  const [airlineOptions, setAirlineOptions] = useState<string[]>([]);
   const [selectedBlockId, setSelectedBlockId] = useState('');
   const [allocations, setAllocations] = useState<Allocation[]>([]);
   const [form, setForm] = useState({
@@ -97,11 +100,26 @@ function DirectAllocationTab() {
   const isBlockFull = selectedBlock && remaining <= 0;
 
   useEffect(() => {
-    Promise.all([blocksApi.list(), agentsApi.list()]).then(([bRes, aRes]) => {
-      setBlocks(bRes.data.filter((b) => b.status === 'ACTIVE'));
-      setAgents(aRes.data.filter((a) => a.status === 'ACTIVE'));
+    airlinesApi.list().then((res) => {
+      setAirlineOptions(
+        res.data.filter((a) => a.status === 'ACTIVE').map((a) => a.airline_name)
+      );
+    });
+    agentsApi.list().then((res) => {
+      setAgents(res.data.filter((a) => a.status === 'ACTIVE'));
     });
   }, []);
+
+  useEffect(() => {
+    loadBlocks();
+  }, [airlineFilter]);
+
+  const loadBlocks = async () => {
+    const res = await blocksApi.list({
+      airline: airlineFilter || undefined,
+    });
+    setBlocks(res.data.filter((b) => b.status === 'ACTIVE'));
+  };
 
   useEffect(() => {
     if (selectedBlockId) {
@@ -199,6 +217,23 @@ function DirectAllocationTab() {
     <>
       <div className="bg-white rounded-lg shadow p-6 mb-6">
         <h3 className="text-lg font-semibold text-primary mb-3">Select Block</h3>
+        <select
+          value={airlineFilter}
+          onChange={(e) => {
+            setAirlineFilter(e.target.value);
+            setSelectedBlockId('');
+            setEditingAlloc(null);
+            setForm({ agent_id: '', seats_allocated: '', hold_from_date: '', hold_until_date: '' });
+          }}
+          className="w-full px-3 py-2 bg-input border border-gray-300 rounded-lg mb-4 text-sm"
+        >
+          <option value="">All Airlines</option>
+          {airlineOptions.map((a) => (
+            <option key={a} value={a}>
+              {a}
+            </option>
+          ))}
+        </select>
         <select
           value={selectedBlockId}
           onChange={(e) => {
@@ -446,22 +481,30 @@ function AgentRequestsTab() {
   const [statusFilter, setStatusFilter] = useState('PENDING');
   const [agentCityFilter, setAgentCityFilter] = useState(searchParams.get('city') || '');
   const [departureCityFilter, setDepartureCityFilter] = useState('');
+  const [airlineFilter, setAirlineFilter] = useState('');
+  const [airlineOptions, setAirlineOptions] = useState<string[]>([]);
 
   useEffect(() => {
     agentsApi.list().then((res) => {
       setAgents(res.data.filter((a) => a.status === 'ACTIVE'));
     });
+    airlinesApi.list().then((res) => {
+      setAirlineOptions(
+        res.data.filter((a) => a.status === 'ACTIVE').map((a) => a.airline_name)
+      );
+    });
   }, []);
 
   useEffect(() => {
     loadRequests();
-  }, [statusFilter, agentCityFilter, departureCityFilter]);
+  }, [statusFilter, agentCityFilter, departureCityFilter, airlineFilter]);
 
   const loadRequests = async () => {
     const res = await requestsApi.list({
       status: statusFilter || undefined,
       agent_city: agentCityFilter || undefined,
       departure_city: departureCityFilter || undefined,
+      airline: airlineFilter || undefined,
     });
     setRequests(res.data);
   };
@@ -716,6 +759,18 @@ function AgentRequestsTab() {
               {CITIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
+                </option>
+              ))}
+            </select>
+            <select
+              value={airlineFilter}
+              onChange={(e) => setAirlineFilter(e.target.value)}
+              className="px-3 py-1.5 bg-input border border-gray-300 rounded-lg text-sm"
+            >
+              <option value="">All Airlines</option>
+              {airlineOptions.map((a) => (
+                <option key={a} value={a}>
+                  {a}
                 </option>
               ))}
             </select>

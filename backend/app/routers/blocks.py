@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.auth.dependencies import get_current_active_user
 from app.models import FlightBlock, User
 from app.models.enums import AuditAction, AuditEntityType, BlockStatus, RoutingType
 from app.schemas import BlockCreate, BlockResponse, BlockUpdate
+from app.services.airline_service import validate_active_airline
 from app.services.allocation_service import get_total_allocated_for_block
 from app.services.audit_service import diff_changes, log_audit, snapshot_dict
 from app.services.block_service import block_to_dict, validate_block_fields
@@ -42,6 +43,7 @@ async def add_block(
     body: BlockCreate,
     current_user: User = Depends(get_current_active_user),
 ):
+    await validate_active_airline(body.airline)
     await check_duplicate_block(body)
     block_id = await generate_id("BLK")
     block = FlightBlock(block_id=block_id, **normalize_block_times(body.model_dump()))
@@ -58,8 +60,14 @@ async def add_block(
 
 
 @router.get("/list", response_model=list[BlockResponse])
-async def list_blocks(_: User = Depends(get_current_active_user)):
-    blocks = await FlightBlock.find_all().sort("+outbound_date").to_list()
+async def list_blocks(
+    airline: str | None = Query(None),
+    _: User = Depends(get_current_active_user),
+):
+    if airline:
+        blocks = await FlightBlock.find(FlightBlock.airline == airline).sort("+outbound_date").to_list()
+    else:
+        blocks = await FlightBlock.find_all().sort("+outbound_date").to_list()
     return [to_block_response(b) for b in blocks]
 
 
@@ -90,6 +98,9 @@ async def update_block(
         raise HTTPException(status_code=404, detail="Block not found")
     if block.status != BlockStatus.ACTIVE:
         raise HTTPException(status_code=400, detail="Only active blocks can be edited")
+
+    if body.airline is not None:
+        await validate_active_airline(body.airline)
 
     if body.total_seats is not None:
         total_allocated = await get_total_allocated_for_block(block_id)

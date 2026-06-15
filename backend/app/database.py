@@ -2,7 +2,7 @@ from beanie import init_beanie
 from motor.motor_asyncio import AsyncIOMotorClient
 
 from app.config import settings
-from app.models import Agent, AgentRequest, Allocation, AuditLog, Counter, FlightBlock, User
+from app.models import Agent, AgentRequest, Airline, Allocation, AuditLog, Counter, FlightBlock, User
 from app.models.enums import UserRole
 from app.auth.security import hash_password
 
@@ -11,7 +11,7 @@ async def init_db() -> None:
     client = AsyncIOMotorClient(settings.mongodb_url)
     await init_beanie(
         database=client.get_default_database(),
-        document_models=[Counter, User, AuditLog, FlightBlock, Agent, Allocation, AgentRequest],
+        document_models=[Counter, User, AuditLog, FlightBlock, Airline, Agent, Allocation, AgentRequest],
     )
     await seed_admin_user()
 
@@ -35,7 +35,7 @@ async def seed_admin_user() -> None:
         )
         await user.insert()
 
-    for name in ["BLK", "AG", "ALO", "REQ"]:
+    for name in ["BLK", "AG", "ALN", "ALO", "REQ"]:
         counter = await Counter.find_one(Counter.name == name)
         if not counter:
             await Counter(name=name, seq=0).insert()

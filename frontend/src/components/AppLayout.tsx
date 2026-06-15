@@ -7,6 +7,7 @@ const baseNavItems = [
   { to: '/', label: 'Dashboard' },
   { to: '/blocks/add', label: 'Add Block' },
   { to: '/agents', label: 'Agents' },
+  { to: '/airlines', label: 'Airlines' },
   { to: '/allocations', label: 'Allocations' },
 ];
 

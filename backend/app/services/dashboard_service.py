@@ -9,12 +9,15 @@ from app.services.time_codec import str_to_time
 async def get_dashboard_blocks(
     city: str | None = None,
     status: Optional[BlockStatus] = BlockStatus.ACTIVE,
+    airline: str | None = None,
 ) -> list[DashboardBlockResponse]:
     filters = []
     if city:
         filters.append(FlightBlock.departure_city == city)
     if status:
         filters.append(FlightBlock.status == status)
+    if airline:
+        filters.append(FlightBlock.airline == airline)
 
     if filters:
         query = FlightBlock.find(*filters)
@@ -73,8 +76,9 @@ async def get_dashboard_blocks(
 async def get_dashboard_summary(
     city: str | None = None,
     status: Optional[BlockStatus] = BlockStatus.ACTIVE,
+    airline: str | None = None,
 ) -> DashboardSummary:
-    blocks_data = await get_dashboard_blocks(city, status)
+    blocks_data = await get_dashboard_blocks(city, status, airline)
     return DashboardSummary(
         total_blocks=len(blocks_data),
         total_seats=sum(b.total_seats for b in blocks_data),

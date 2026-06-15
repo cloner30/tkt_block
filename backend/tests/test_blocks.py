@@ -56,6 +56,41 @@ async def test_cannot_update_closed_block(
 
 
 @pytest.mark.asyncio
+async def test_create_block_rejects_invalid_airline(
+    client: AsyncClient, admin_headers: dict, sample_block: dict
+):
+    payload = {
+        "airline": "Unknown Air",
+        "route": "Mumbai-Chennai",
+        "departure_city": "Mumbai",
+        "arrival_city": "Chennai",
+        "outbound_date": "2026-12-02",
+        "outbound_routing": "DIRECT",
+        "outbound_departure_time": "08:00:00",
+        "outbound_arrival_time": "10:00:00",
+        "outbound_flight_no": "UA100",
+        "minimum_selling_price": 5000,
+        "total_seats": 50,
+    }
+    response = await client.post("/api/blocks/add", json=payload, headers=admin_headers)
+    assert response.status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_list_blocks_by_airline(
+    client: AsyncClient, admin_headers: dict, sample_block: dict, sample_airline: dict
+):
+    response = await client.get(
+        f"/api/blocks/list?airline={sample_airline['airline_name']}",
+        headers=admin_headers,
+    )
+    assert response.status_code == 200
+    blocks = response.json()
+    assert len(blocks) == 1
+    assert blocks[0]["airline"] == sample_airline["airline_name"]
+
+
+@pytest.mark.asyncio
 async def test_duplicate_block_rejected(client: AsyncClient, admin_headers: dict, sample_block: dict):
     payload = {
         "airline": "Test Air",

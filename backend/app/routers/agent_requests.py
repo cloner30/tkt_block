@@ -3,7 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.auth.dependencies import get_current_active_user
-from app.models import Agent, AgentRequest, User
+from app.models import Agent, AgentRequest, FlightBlock, User
 from app.models.enums import AgentStatus, AuditAction, AuditEntityType, RequestStatus
 from app.schemas import (
     AgentRequestCreate,
@@ -146,6 +146,7 @@ async def list_requests(
     status_filter: Optional[RequestStatus] = Query(None, alias="status"),
     agent_city: Optional[str] = Query(None),
     departure_city: Optional[str] = Query(None),
+    airline: Optional[str] = Query(None),
     _: User = Depends(get_current_active_user),
 ):
     query = AgentRequest.find()
@@ -160,6 +161,15 @@ async def list_requests(
             continue
         if departure_city and req.departure_city != departure_city:
             continue
+        if airline:
+            if req.block_id:
+                block = await FlightBlock.find_one(FlightBlock.block_id == req.block_id)
+                if not block or block.airline != airline:
+                    continue
+            else:
+                matching = await get_matching_blocks(req)
+                if not any(b["airline"] == airline for b in matching):
+                    continue
         results.append(AgentRequestResponse(**data))
     return results
 

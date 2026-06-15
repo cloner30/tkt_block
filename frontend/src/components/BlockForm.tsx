@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { blocksApi, getErrorMessage } from '../api/client';
+import { blocksApi, airlinesApi, getErrorMessage } from '../api/client';
 import { useToast } from '../hooks/useToast';
 import {
   blockToForm,
@@ -56,6 +56,15 @@ export default function BlockForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [routeTouched, setRouteTouched] = useState(mode === 'edit');
   const [returnRouteTouched, setReturnRouteTouched] = useState(mode === 'edit');
+  const [airlineOptions, setAirlineOptions] = useState<string[]>([]);
+
+  useEffect(() => {
+    airlinesApi.list().then((res) => {
+      setAirlineOptions(
+        res.data.filter((a) => a.status === 'ACTIVE').map((a) => a.airline_name)
+      );
+    });
+  }, []);
 
   useEffect(() => {
     if (initialBlock) {
@@ -311,7 +320,7 @@ export default function BlockForm({
       <section>
         <h3 className="text-sm font-semibold text-primary uppercase tracking-wide mb-3">Route</h3>
         <div className="space-y-4">
-          {field('Airline', 'airline')}
+          {field('Airline', 'airline', 'text', airlineOptions)}
           <div className="rounded-lg border border-gray-200 p-4 space-y-4">
             <h4 className="text-sm font-semibold text-gray-700">Outbound Route</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
